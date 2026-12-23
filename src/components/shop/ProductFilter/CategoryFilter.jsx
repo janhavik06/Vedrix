@@ -1,4 +1,4 @@
-const categories = ["Hoodies", "T-Shirts", "Shirts", "Joggers", "Accessories"];
+const categories = ["T-Shirts", "Hoodies", "Trackpants"];
 
 const CategoryFilter = ({ selected = [], onChange }) => {
   const toggle = (cat) => {

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Navbar, Footer } from "../../components/layout";
+import brand from "../../config/brand";
 import {
   FiRefreshCw,
   FiCheckCircle,
@@ -11,7 +12,7 @@ const steps = [
   {
     step: "01",
     title: "Initiate Return",
-    desc: 'Log in to your account, go to "My Orders", select the item and click "Request Return". Or email us at returns@vedrix.in within 7 days of delivery.',
+    desc: `Log in to your account, go to "My Orders", select the item and click "Request Return". Or reach us via the Contact page within 7 days of delivery.`,
   },
   {
     step: "02",
@@ -60,7 +61,7 @@ const faqs = [
   },
   {
     q: "What if I received a damaged product?",
-    a: "Please take a photo and email us at returns@vedrix.in within 48 hours of delivery. We'll arrange a replacement or full refund with priority handling.",
+    a: `Please take a photo and contact us via the Contact page within 48 hours of delivery. We'll arrange a replacement or full refund with priority handling.`,
   },
 ];
 
@@ -190,19 +191,12 @@ const Returns = () => {
             <FiRefreshCw size={40} className="mx-auto text-orange-500" />
             <h2 className="mt-6 text-4xl font-black">Need to Return Something?</h2>
             <p className="mx-auto mt-5 max-w-md text-gray-400 leading-8">
-              Our support team is ready to help you. Reach out and we'll make it
-              right — fast.
+              Our support team is ready to help you. Reach out and we'll make it right — fast.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <a
-                href="mailto:returns@vedrix.in"
-                className="rounded-xl bg-orange-500 px-7 py-3 font-semibold transition hover:bg-orange-600"
-              >
-                Email returns@vedrix.in
-              </a>
               <Link
                 to="/contact"
-                className="rounded-xl border border-white px-7 py-3 font-semibold transition hover:bg-white hover:text-black"
+                className="rounded-xl bg-orange-500 px-7 py-3 font-semibold transition hover:bg-orange-600"
               >
                 Contact Support
               </Link>

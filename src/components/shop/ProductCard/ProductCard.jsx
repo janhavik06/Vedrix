@@ -1,188 +1,220 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { FiHeart, FiShoppingBag, FiStar, FiCheck } from "react-icons/fi";
+import { Link, useNavigate }     from "react-router-dom";
+import { FiHeart }  from "react-icons/fi";
 import { useCart }     from "../../../context/CartContext";
 import { useWishlist } from "../../../context/WishlistContext";
 import { useAuth }     from "../../../context/AuthContext";
+import { useToast }    from "../../../context/ToastContext";
 
-/* Myntra / Ajio-style product card */
-const ProductCard = ({ product }) => {
+/**
+ * Myntra-style product card.
+ * Props: product (normalized), priority (bool)
+ */
+const ProductCard = ({ product, priority = false }) => {
   const { addToCart }                                       = useCart();
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
-  const { user }                                            = useAuth();
+  const { user }  = useAuth();
+  const { toast } = useToast();
+  const navigate  = useNavigate();
 
-  const [loading,  setLoading]  = useState(false);
-  const [added,    setAdded]    = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [adding,  setAdding]  = useState(false);
+  const [added,   setAdded]   = useState(false);
 
   const inWishlist = isInWishlist(product.id);
-  const discount   = product.oldPrice
+
+  /* Variants — preferred source; the JSON lists are the fallback for
+     endpoints that do not include variants (e.g. category pages). */
+  const variants = Array.isArray(product.variants) && product.variants.length
+    ? product.variants
+    : null;
+  const sizes = variants
+    ? [...new Set(variants.map((v) => v.size).filter(Boolean))]
+    : (() => { try { return JSON.parse(product.sizes || "[]"); } catch { return []; } })();
+
+  const isOutOfStock = variants
+    ? variants.every((v) => v.stock <= 0)
+    : product.stock === 0 || product.stock === false;
+
+  /* Parse images */
+  const extra = (() => { try { return JSON.parse(product.images || "[]"); } catch { return []; } })();
+  const img1  = product.image || extra[0] || "";
+  const img2  = extra[1] || extra[0] || "";
+
+  /* Discount */
+  const disc = product.oldPrice && product.oldPrice > product.price
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : null;
 
-  const isOutOfStock = product.stock === false || product.stock === 0;
+  /* Rating display */
+  const hasRating = product.rating > 0 && product.reviewCount > 0;
+  const ratingStr = hasRating
+    ? `${product.rating} ★  |  ${product.reviewCount >= 1000
+        ? `${(product.reviewCount / 1000).toFixed(1)}k`
+        : product.reviewCount}`
+    : null;
 
-  const handleCart = async (e) => {
+  /* Add to cart — only possible without choices when exactly one variant is
+     buyable. Otherwise the customer picks size/color on the product page. */
+  const inStockVariants = variants ? variants.filter((v) => v.stock > 0) : null;
+  const needsChoice = variants ? inStockVariants.length !== 1 : sizes.length > 1;
+
+  const handleQuickAdd = async (e) => {
     e.preventDefault();
-    if (!user) { window.location.href = "/login"; return; }
-    if (isOutOfStock) return;
-    setLoading(true);
+    if (!user) { toast("Sign in to add items to your bag", "warn"); return; }
+    if (isOutOfStock || needsChoice) { navigate(`/product/${product.id}`); return; }
+    setAdding(true);
     try {
-      await addToCart(product.id, 1);
+      const v = variants ? inStockVariants[0] : null;
+      await addToCart(product.id, 1, v?.size || sizes[0] || null, v?.color || null);
       setAdded(true);
+      toast(`${product.name} added to bag`);
       setTimeout(() => setAdded(false), 2500);
-    } catch { /* noop */ }
-    finally { setLoading(false); }
+    } catch (err) {
+      toast(err.message || "Could not add to bag", "error");
+    } finally {
+      setAdding(false);
+    }
   };
 
+  /* Wishlist */
   const handleWishlist = async (e) => {
     e.preventDefault();
-    if (!user) { window.location.href = "/login"; return; }
-    if (inWishlist) await removeFromWishlist(product.id);
-    else            await addToWishlist(product.id);
+    if (!user) { toast("Sign in to save items", "warn"); return; }
+    try {
+      if (inWishlist) {
+        await removeFromWishlist(product.id);
+        toast("Removed from wishlist");
+      } else {
+        await addToWishlist(product.id);
+        toast("Saved to wishlist");
+      }
+    } catch (err) {
+      toast(err.message || "Error", "error");
+    }
   };
 
   return (
-    <div
-      className="group relative flex flex-col"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
+    <article
+      className="group relative flex flex-col bg-white cursor-pointer"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      {/* ── Image ── */}
-      <div className="relative overflow-hidden rounded-xl bg-[#f0efed]">
-
-        {/* Image */}
-        <Link to={`/product/${product.id}`}>
+      {/* ── Image block (3:4) ── */}
+      <div className="relative overflow-hidden bg-[#f5f5f6]" style={{ aspectRatio: "3/4" }}>
+        <Link to={`/product/${product.id}`} tabIndex={-1} aria-label={product.name}>
+          {/* Primary */}
           <img
-            src={product.image || ""}
+            src={img1}
             alt={product.name}
-            className={`aspect-[3/4] w-full object-cover object-top transition-transform duration-700 ${
-              hovering ? "scale-[1.04]" : "scale-100"
-            }`}
+            loading={priority ? "eager" : "lazy"}
+            className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 ${hovered && img2 ? "opacity-0" : "opacity-100"}`}
           />
+          {/* Secondary (on hover) */}
+          {img2 && (
+            <img
+              src={img2}
+              alt={`${product.name} alt view`}
+              loading="lazy"
+              className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 ${hovered ? "opacity-100" : "opacity-0"}`}
+            />
+          )}
         </Link>
 
-        {/* Sold-out overlay */}
-        {isOutOfStock && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
-            <span className="border border-gray-400 bg-white/80 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-600">
-              Sold Out
-            </span>
-          </div>
+        {/* Badge top-left */}
+        {product.badge && !isOutOfStock && (
+          <span className="absolute left-0 top-3 bg-[#14958f] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            {product.badge}
+          </span>
         )}
-
-        {/* Labels — top left */}
-        {!isOutOfStock && (
-          <div className="absolute left-2.5 top-2.5 flex flex-col gap-1.5">
-            {product.badge && (
-              <span className="bg-white/90 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-gray-800 shadow-sm backdrop-blur-sm">
-                {product.badge}
-              </span>
-            )}
-            {discount && (
-              <span className="bg-[#ff3f6c] px-2.5 py-0.5 text-[9px] font-bold text-white shadow-sm">
-                {discount}% OFF
-              </span>
-            )}
-          </div>
+        {isOutOfStock && (
+          <span className="absolute left-0 top-3 bg-[#7e818c] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            Sold Out
+          </span>
         )}
 
         {/* Wishlist — top right */}
         <button
           onClick={handleWishlist}
-          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border shadow-sm transition-all duration-200
-            ${inWishlist
-              ? "border-pink-400 bg-pink-50 text-pink-500"
-              : "border-white/70 bg-white/80 text-gray-500 backdrop-blur-sm hover:border-pink-400 hover:text-pink-500"
-            }`}
+          aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
+          className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm border border-[#eaeaec] transition hover:border-[#ff3f6c]"
         >
-          <FiHeart size={14} className={inWishlist ? "fill-pink-500" : ""} />
+          <FiHeart
+            size={16}
+            className={inWishlist ? "fill-[#ff3f6c] text-[#ff3f6c]" : "text-[#7e818c]"}
+          />
         </button>
 
-        {/* Add to Bag — slides up on hover */}
+        {/* Rating pill — bottom left */}
+        {ratingStr && (
+          <span className="absolute bottom-2 left-2 rounded-sm bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-[#282c3f] shadow-sm">
+            {ratingStr}
+          </span>
+        )}
+
+        {/* Wishlist + Quick Add bar — slides up on hover */}
         {!isOutOfStock && (
-          <div className={`absolute inset-x-0 bottom-0 transition-all duration-300 ${
-            hovering ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
-          }`}>
-            <button
-              onClick={handleCart}
-              disabled={loading || added}
-              className={`flex w-full items-center justify-center gap-2 py-3 text-[11px] font-black uppercase tracking-[0.15em] transition-colors duration-200
-                ${added
-                  ? "bg-green-600 text-white"
-                  : "bg-white/95 text-gray-900 hover:bg-gray-900 hover:text-white backdrop-blur-sm"
-                }`}
-            >
-              {added
-                ? <><FiCheck size={13} /> Added to Bag</>
-                : loading
-                  ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  : <><FiShoppingBag size={13} /> Add to Bag</>
-              }
-            </button>
+          <div
+            className={`absolute inset-x-0 bottom-0 bg-white border-t border-[#eaeaec] transition-transform duration-300 ease-out
+              ${hovered ? "translate-y-0" : "translate-y-full"}`}
+          >
+            {/* Sizes row */}
+            {sizes.length > 0 && (
+              <div className="flex items-center gap-1 px-3 pt-2 pb-1">
+                <span className="text-[10px] text-[#7e818c] font-medium mr-1">Sizes:</span>
+                {sizes.slice(0, 5).map((s) => (
+                  <span key={s} className="text-[10px] font-semibold text-[#282c3f] border border-[#eaeaec] px-1.5 py-0.5">{s}</span>
+                ))}
+              </div>
+            )}
+
+            {/* Add to bag / WISHLIST row */}
+            <div className="flex border-t border-[#eaeaec]">
+              <button
+                onClick={handleQuickAdd}
+                disabled={adding}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#ff3f6c] hover:bg-[#fff0f3] transition disabled:opacity-50"
+              >
+                {added ? "✓ ADDED" : adding ? "ADDING…" : needsChoice ? "SELECT OPTIONS" : "ADD TO BAG"}
+              </button>
+              <div className="w-px bg-[#eaeaec]" />
+              <button
+                onClick={handleWishlist}
+                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-bold uppercase tracking-wide text-[#282c3f] hover:bg-[#f5f5f6] transition"
+              >
+                {inWishlist ? "♥ WISHLISTED" : "♡ WISHLIST"}
+              </button>
+            </div>
           </div>
         )}
       </div>
 
       {/* ── Info ── */}
-      <div className="mt-3.5 space-y-2 px-0.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">
-          Vedrix · {product.category || "Streetwear"}
+      <Link to={`/product/${product.id}`} className="flex flex-col gap-0.5 p-2.5 pb-3 flex-1">
+        <p className="text-[13px] font-semibold text-[#282c3f] truncate leading-snug">
+          {product.name}
         </p>
-
-        <Link to={`/product/${product.id}`}>
-          <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug text-gray-900 hover:text-gray-500 transition-colors">
-            {product.name}
-          </h3>
-        </Link>
-
-        {/* Rating pill */}
-        {product.rating > 0 && (
-          <div className="flex items-center gap-2">
-            <div className="inline-flex items-center gap-1 rounded bg-green-600 px-1.5 py-0.5">
-              <span className="text-[10px] font-bold text-white">{product.rating}</span>
-              <FiStar size={9} className="fill-white text-white" />
-            </div>
-            {product.reviewCount > 0 && (
-              <span className="text-[10px] text-gray-400">
-                ({product.reviewCount.toLocaleString("en-IN")})
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Price */}
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
-          <span className="text-[15px] font-black text-gray-900">
+        <p className="text-[12px] text-[#7e818c] truncate">
+          {product.category || "Vedrix"}
+        </p>
+        {/* Price row */}
+        <div className="flex items-baseline flex-wrap gap-1.5 mt-1">
+          <span className="text-[14px] font-bold text-[#282c3f]">
             ₹{product.price?.toLocaleString("en-IN")}
           </span>
-          {product.oldPrice && (
+          {product.oldPrice && product.oldPrice > product.price && (
             <>
-              <span className="text-[12px] text-gray-400 line-through">
+              <span className="text-[12px] text-[#7e818c] line-through">
                 ₹{product.oldPrice?.toLocaleString("en-IN")}
               </span>
-              <span className="text-[11px] font-bold text-[#ff3f6c]">
-                ({discount}% OFF)
+              <span className="text-[12px] font-semibold text-[#ff905a]">
+                ({disc}% OFF)
               </span>
             </>
           )}
         </div>
-
-        {/* Size chips */}
-        {product.size?.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1 pt-0.5">
-            {product.size.slice(0, 4).map((s) => (
-              <span key={s} className="rounded border border-gray-200 px-1.5 py-0.5 text-[9px] font-semibold text-gray-500">
-                {s}
-              </span>
-            ))}
-            {product.size.length > 4 && (
-              <span className="text-[9px] text-gray-400">+{product.size.length - 4}</span>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+      </Link>
+    </article>
   );
 };
 

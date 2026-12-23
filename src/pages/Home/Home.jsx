@@ -1,38 +1,22 @@
-import {
-  Hero,
-  FeaturedCollection,
-  Categories,
-  NewArrivals,
-  BestSellers,
-  WhyVedrix,
-  FeaturedBanner,
-  Testimonials,
-  Newsletter,
-  SocialGallery,
-} from "../../components/home";
-import { Navbar, Footer } from "../../components/layout";
+import { Navbar, Footer }  from "../../components/layout";
+import ClotheslineHero       from "../../components/home/ClotheslineHero";
+import CategoryRow           from "../../components/home/Categories/Categories";
+import NewArrivals           from "../../components/home/NewArrivals/NewArrivals";
+import BestSellers           from "../../components/home/BestSellers/BestSellers";
+import Newsletter            from "../../components/home/Newsletter/Newsletter";
 
-const Home = () => {
-  return (
-    <>
-      {/* Navbar is fixed/sticky — hero renders beneath it intentionally */}
-      <Navbar />
-      <main>
-        {/* Hero sits directly under the fixed navbar — no spacer */}
-        <Hero />
-        <Categories />
-        <NewArrivals />
-        <FeaturedCollection />
-        <BestSellers />
-        <WhyVedrix />
-        <FeaturedBanner />
-        <Testimonials />
-        <Newsletter />
-        <SocialGallery />
-      </main>
-      <Footer />
-    </>
-  );
-};
+const Home = () => (
+  <>
+    <Navbar />
+    <main>
+      <ClotheslineHero />
+      <CategoryRow />
+      <NewArrivals />
+      <BestSellers />
+      <Newsletter />
+    </main>
+    <Footer />
+  </>
+);
 
 export default Home;

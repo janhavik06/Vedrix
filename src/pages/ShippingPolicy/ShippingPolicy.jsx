@@ -1,4 +1,5 @@
 import { Navbar, Footer } from "../../components/layout";
+import brand from "../../config/brand";
 import {
   FiTruck,
   FiPackage,
@@ -38,7 +39,7 @@ const sections = [
   },
   {
     title: "Delivery Timelines",
-    body: `Standard delivery takes 3–5 business days for metro cities (Bangalore, Mumbai, Delhi, Chennai, Hyderabad, Pune) and 5–7 business days for other locations across India. Delivery timelines are estimates and may vary due to unforeseen circumstances such as weather events or courier delays.`,
+    body: `Standard delivery takes 3–5 business days for metro cities and 5–7 business days for other locations across India. Delivery timelines are estimates and may vary due to unforeseen circumstances such as weather events or courier delays.`,
   },
   {
     title: "Shipping Charges",
@@ -46,15 +47,15 @@ const sections = [
   },
   {
     title: "Order Tracking",
-    body: `Once your order is dispatched, you will receive a shipping confirmation email with a tracking number and a link to track your shipment. You can also track your order from the "My Orders" section in your Vedrix account.`,
+    body: `Once your order is dispatched, you will receive a shipping confirmation email with a tracking number and a link to track your shipment. You can also track your order from the "My Orders" section in your ${brand.name} account.`,
   },
   {
     title: "Delivery Attempts",
-    body: `Our courier partner will attempt delivery up to 3 times. If delivery fails after 3 attempts, the package will be returned to our warehouse. In such cases, please contact support@vedrix.in to arrange re-delivery (additional shipping charges may apply).`,
+    body: `Our courier partner will attempt delivery up to 3 times. If delivery fails after 3 attempts, the package will be returned to our warehouse. In such cases, please contact us to arrange re-delivery (additional shipping charges may apply).`,
   },
   {
     title: "Incorrect Address",
-    body: `Please ensure your delivery address is complete and correct at checkout. Vedrix is not responsible for delayed or failed deliveries due to incorrect address information. If you need to change an address after placing an order, contact us immediately at support@vedrix.in — changes can only be made before dispatch.`,
+    body: `Please ensure your delivery address is complete and correct at checkout. ${brand.name} is not responsible for delayed or failed deliveries due to incorrect address information. If you need to change an address after placing an order, contact us immediately — changes can only be made before dispatch.`,
   },
   {
     title: "Damaged or Lost Packages",
@@ -62,7 +63,7 @@ const sections = [
   },
   {
     title: "Shipping Restrictions",
-    body: `Currently, we only ship within India. International shipping is not available at this time but is on our roadmap. Some remote areas (beyond PIN serviceable zones) may experience longer delivery times.`,
+    body: `Currently, we only ship within India. International shipping is not available at this time. Some remote areas (beyond PIN serviceable zones) may experience longer delivery times.`,
   },
 ];
 
