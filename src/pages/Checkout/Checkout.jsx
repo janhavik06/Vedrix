@@ -6,7 +6,7 @@ import Button from "../../components/common/Button";
 import { useCart } from "../../context";
 import { useAuth } from "../../context/AuthContext";
 import { orderAPI, profileAPI } from "../../services/api";
-import { FiCheckCircle, FiTruck, FiArrowLeft, FiShield } from "react-icons/fi";
+import { FiCheckCircle, FiTruck, FiArrowLeft, FiShield, FiTag } from "react-icons/fi";
 
 /* ─── helpers ────────────────────────────────────── */
 
@@ -36,7 +36,7 @@ const inr = (n) => Number(n || 0).toLocaleString("en-IN");
 
 /* ─── order summary ──────────────────────────────── */
 
-const OrderSummary = ({ cartItems, subtotal, shipping, total }) => (
+const OrderSummary = ({ cartItems, subtotal, shipping, discount, coupon, total }) => (
   <aside className="sticky top-28 space-y-6">
     <div className="rounded-3xl border bg-white p-6 shadow-sm">
       <h2 className="mb-5 text-xl font-bold">Order Summary</h2>
@@ -88,6 +88,14 @@ const OrderSummary = ({ cartItems, subtotal, shipping, total }) => (
             {shipping === 0 ? "Free" : `₹${shipping}`}
           </span>
         </div>
+        {discount > 0 && (
+          <div className="flex justify-between text-gray-500">
+            <span className="flex items-center gap-1.5">
+              <FiTag size={13} /> Coupon ({coupon})
+            </span>
+            <span className="font-medium text-green-600">− ₹{inr(discount)}</span>
+          </div>
+        )}
         <div className="flex justify-between border-t pt-4 text-base font-black">
           <span>Total to pay on delivery</span>
           <span>₹{inr(total)}</span>
@@ -128,10 +136,19 @@ const Checkout = () => {
       .catch(console.error);
   }, [user]);
 
-  // Must match the backend rule in orderController.createOrder
+  // Must match the backend rule in orderController.createOrder. The coupon
+  // applied on the cart page travels over via sessionStorage; the backend
+  // re-prices it, so a stale code can never change what is charged.
   const subtotal = cartTotal || 0;
+  const coupon   = (() => {
+    const saved = sessionStorage.getItem("vedrix_coupon");
+    return saved === "VEDRIX10" || saved === "FIRST500" ? saved : "";
+  })();
+  const discount = coupon
+    ? Math.min(coupon === "VEDRIX10" ? Math.round(subtotal * 0.1) : 500, subtotal)
+    : 0;
   const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 99;
-  const total = subtotal + shipping;
+  const total = subtotal - discount + shipping;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -165,7 +182,8 @@ const Checkout = () => {
         addressId = res.address.id;
       }
 
-      const res = await orderAPI.create({ addressId });
+      const res = await orderAPI.create({ addressId, couponCode: coupon || undefined });
+      sessionStorage.removeItem("vedrix_coupon");
       setPlacedOrder(res.order);
       fetchCart(); // the backend already emptied the cart; reload it
     } catch (err) {
@@ -358,6 +376,8 @@ const Checkout = () => {
             cartItems={cartItems}
             subtotal={subtotal}
             shipping={shipping}
+            discount={discount}
+            coupon={coupon}
             total={total}
           />
         </div>

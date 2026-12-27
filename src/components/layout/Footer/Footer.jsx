@@ -1,134 +1,160 @@
 import { Link } from "react-router-dom";
-import { FiInstagram, FiTwitter, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import {
+  FiInstagram, FiTwitter, FiFacebook, FiYoutube,
+  FiTruck, FiRefreshCw, FiShield, FiCheckCircle,
+} from "react-icons/fi";
+import brand from "../../../config/brand";
 
-const shopLinks = [
-  { label: "New Arrivals",  to: "/new-arrivals"  },
-  { label: "Shop All",      to: "/shop"          },
-  { label: "Collections",   to: "/collections"   },
-  { label: "Best Sellers",  to: "/shop"          },
+const COL = {
+  shop: [
+    { l: "New Arrivals",  to: "/new-arrivals"              },
+    { l: "T-Shirts",      to: "/shop?category=T-Shirts"   },
+    { l: "Hoodies",       to: "/shop?category=Hoodies"    },
+    { l: "Trackpants",    to: "/shop?category=Trackpants" },
+  ],
+  help: [
+    { l: "Contact Us",   to: "/contact"  },
+    { l: "My Orders",    to: "/orders"   },
+    { l: "Returns",      to: "/returns"  },
+    { l: "Shipping",     to: "/shipping" },
+    { l: "FAQ",          to: "/contact"  },
+  ],
+  about: [
+    { l: "About Vedrix", to: "/about"   },
+    { l: "Privacy Policy",to: "/privacy"},
+    { l: "Terms",        to: "/terms"   },
+  ],
+};
+
+const TRUST = [
+  { icon: <FiTruck size={22} />,       label: "Free Shipping",   sub: "On orders above ₹999" },
+  { icon: <FiRefreshCw size={22} />,   label: "Easy Returns",    sub: "14-day return policy"  },
+  { icon: <FiShield size={22} />,      label: "Secure Payment",  sub: "100% safe checkout"    },
+  { icon: <FiCheckCircle size={22} />, label: "100% Original",   sub: "Genuine products"      },
 ];
 
-const companyLinks = [
-  { label: "About Us", to: "/about"   },
-  { label: "Contact",  to: "/contact" },
-];
-
-const supportLinks = [
-  { label: "Shipping Policy", to: "/shipping" },
-  { label: "Returns",         to: "/returns"  },
-  { label: "Privacy Policy",  to: "/privacy"  },
-  { label: "Terms",           to: "/terms"    },
-];
-
-const Footer = () => {
-  return (
-    <footer className="bg-[#0a0a0a] text-white">
-      {/* ── Main ── */}
-      <div className="mx-auto max-w-[1440px] px-6 pt-20 pb-12 lg:px-10 xl:px-14">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-5">
-
-          {/* Brand col — wider */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="text-2xl font-black tracking-[0.3em] text-white hover:opacity-70 transition-opacity">
-              VEDRIX
-            </Link>
-            <p className="mt-5 max-w-xs text-[14px] leading-[1.9] text-white/40">
-              Premium streetwear designed for everyday confidence. Minimal style. Maximum comfort.
-              Crafted in Bangalore, India.
-            </p>
-
-            {/* Social */}
-            <div className="mt-7 flex gap-3">
-              {[
-                { icon: <FiInstagram size={17} />, href: "https://instagram.com", label: "Instagram" },
-                { icon: <FiTwitter   size={17} />, href: "https://twitter.com",   label: "Twitter"   },
-                { icon: <FiMail      size={17} />, href: "mailto:support@vedrix.in", label: "Email"  },
-              ].map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  aria-label={s.label}
-                  target={s.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/50 transition hover:border-white/30 hover:text-white"
-                >
-                  {s.icon}
-                </a>
-              ))}
+const Footer = () => (
+  <footer>
+    {/* Trust strip */}
+    <div className="border-t border-[#eaeaec] bg-[#f5f5f6]">
+      <div className="mn-container">
+        <div className="grid grid-cols-2 gap-4 py-8 sm:grid-cols-4">
+          {TRUST.map((t) => (
+            <div key={t.label} className="flex items-start gap-3">
+              <span className="mt-0.5 shrink-0 text-[#ff3f6c]">{t.icon}</span>
+              <div>
+                <p className="text-[13px] font-semibold text-[#282c3f]">{t.label}</p>
+                <p className="text-[11px] text-[#7e818c]">{t.sub}</p>
+              </div>
             </div>
+          ))}
+        </div>
+      </div>
+    </div>
 
-            {/* Contact info */}
-            <div className="mt-7 space-y-2.5">
-              {[
-                { icon: <FiMail    size={13} />, text: "support@vedrix.in"       },
-                { icon: <FiPhone   size={13} />, text: "+91 98765 43210"         },
-                { icon: <FiMapPin  size={13} />, text: "Koramangala, Bangalore"  },
-              ].map((c) => (
-                <div key={c.text} className="flex items-center gap-2.5 text-[12px] text-white/40">
-                  <span className="text-white/20">{c.icon}</span>
-                  {c.text}
-                </div>
-              ))}
+    {/* Main footer */}
+    <div className="bg-[#282c3f] text-white">
+      <div className="mn-container py-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Brand */}
+          <div>
+            <p className="text-[20px] font-extrabold tracking-tighter mb-1">{brand.name}</p>
+            <p className="text-[12px] text-[#ff3f6c] mb-3">{brand.tagline}</p>
+            <p className="text-[13px] text-[#9ca3af] leading-relaxed mb-2">
+              {brand.intro}
+            </p>
+            <p className="text-[12px] text-[#9ca3af] mb-5">{brand.address}</p>
+            {/* Social icons — only shown when link is set */}
+            <div className="flex gap-3">
+              {brand.social.instagram && (
+                <a href={brand.social.instagram} target="_blank" rel="noreferrer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/60 hover:border-[#ff3f6c] hover:text-[#ff3f6c] transition">
+                  <FiInstagram size={18} />
+                </a>
+              )}
+              {brand.social.facebook && (
+                <a href={brand.social.facebook} target="_blank" rel="noreferrer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/60 hover:border-[#ff3f6c] hover:text-[#ff3f6c] transition">
+                  <FiFacebook size={18} />
+                </a>
+              )}
+              {brand.social.x && (
+                <a href={brand.social.x} target="_blank" rel="noreferrer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/60 hover:border-[#ff3f6c] hover:text-[#ff3f6c] transition">
+                  <FiTwitter size={18} />
+                </a>
+              )}
+              {brand.social.youtube && (
+                <a href={brand.social.youtube} target="_blank" rel="noreferrer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/60 hover:border-[#ff3f6c] hover:text-[#ff3f6c] transition">
+                  <FiYoutube size={18} />
+                </a>
+              )}
             </div>
           </div>
 
           {/* Shop */}
           <div>
-            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">Shop</p>
-            <ul className="space-y-3">
-              {shopLinks.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.to} className="text-[13px] text-white/50 transition hover:text-white">
-                    {l.label}
-                  </Link>
+            <p className="text-[12px] font-semibold uppercase tracking-widest text-white/40 mb-4">Shop</p>
+            <ul className="space-y-2.5">
+              {COL.shop.map((l) => (
+                <li key={l.l}>
+                  <Link to={l.to} className="text-[13px] text-[#9ca3af] hover:text-white transition">{l.l}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Company */}
+          {/* Help */}
           <div>
-            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">Company</p>
-            <ul className="space-y-3">
-              {companyLinks.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.to} className="text-[13px] text-white/50 transition hover:text-white">
-                    {l.label}
-                  </Link>
+            <p className="text-[12px] font-semibold uppercase tracking-widest text-white/40 mb-4">Customer Service</p>
+            <ul className="space-y-2.5">
+              {COL.help.map((l) => (
+                <li key={l.l}>
+                  <Link to={l.to} className="text-[13px] text-[#9ca3af] hover:text-white transition">{l.l}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Support */}
+          {/* About + Newsletter */}
           <div>
-            <p className="mb-5 text-[10px] font-bold uppercase tracking-[0.25em] text-white/30">Support</p>
-            <ul className="space-y-3">
-              {supportLinks.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.to} className="text-[13px] text-white/50 transition hover:text-white">
-                    {l.label}
-                  </Link>
+            <p className="text-[12px] font-semibold uppercase tracking-widest text-white/40 mb-4">About</p>
+            <ul className="space-y-2.5 mb-6">
+              {COL.about.map((l) => (
+                <li key={l.l}>
+                  <Link to={l.to} className="text-[13px] text-[#9ca3af] hover:text-white transition">{l.l}</Link>
                 </li>
               ))}
             </ul>
+            <p className="text-[12px] font-semibold uppercase tracking-widest text-white/40 mb-3">Newsletter</p>
+            <div className="flex">
+              <input
+                type="email"
+                placeholder="your@email.com"
+                className="flex-1 border border-white/20 bg-transparent px-3 py-2 text-[13px] text-white placeholder:text-white/30 outline-none focus:border-[#ff3f6c] transition"
+              />
+              <button className="bg-[#ff3f6c] px-4 text-[12px] font-semibold text-white hover:bg-[#ff2255] transition shrink-0">
+                OK
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── Bottom bar ── */}
-      <div className="border-t border-white/5">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-6 py-5 md:flex-row lg:px-10 xl:px-14">
-          <p className="text-[11px] text-white/25">
-            © {new Date().getFullYear()} Vedrix. All Rights Reserved.
-          </p>
-          <p className="text-[11px] text-white/20">
-            Designed & Built in Bangalore, India 🇮🇳
-          </p>
+      {/* Bottom bar */}
+      <div className="border-t border-white/10">
+        <div className="mn-container flex flex-col items-center justify-between gap-2 py-4 text-[12px] text-[#9ca3af] sm:flex-row">
+          <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
+          <div className="flex gap-3">
+            {["Visa","Mastercard","UPI","COD"].map((p) => (
+              <span key={p} className="border border-white/10 px-2 py-0.5 text-[10px]">{p}</span>
+            ))}
+          </div>
         </div>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
 
 export default Footer;

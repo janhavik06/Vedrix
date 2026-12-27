@@ -1,14 +1,15 @@
 import { Link } from "react-router-dom";
 import { Navbar, Footer } from "../../components/layout";
+import brand from "../../config/brand";
 
 const sections = [
   {
     title: "1. Acceptance of Terms",
-    body: `By accessing or using the Vedrix website (vedrix.in), placing an order, or creating an account, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use our website.`,
+    body: `By accessing or using the ${brand.name} website (${brand.website}), placing an order, or creating an account, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use our website.`,
   },
   {
     title: "2. Eligibility",
-    body: `You must be at least 18 years of age to use this website and make purchases. By using Vedrix, you represent and warrant that you meet this requirement. If you are under 18, please use the site only under the supervision of a parent or guardian.`,
+    body: `You must be at least 18 years of age to use this website and make purchases. By using ${brand.name}, you represent and warrant that you meet this requirement. If you are under 18, please use the site only under the supervision of a parent or guardian.`,
   },
   {
     title: "3. Product Information",
@@ -24,7 +25,7 @@ const sections = [
   },
   {
     title: "6. Shipping & Delivery",
-    body: `We aim to dispatch orders within 1–2 business days. Estimated delivery is 3–5 business days across India. Vedrix is not responsible for delays caused by courier partners, natural events, or circumstances beyond our control. Please refer to our Shipping Policy for full details.`,
+    body: `We aim to dispatch orders within 1–2 business days. Estimated delivery is 3–5 business days across India. ${brand.name} is not responsible for delays caused by courier partners, natural events, or circumstances beyond our control. Please refer to our Shipping Policy for full details.`,
   },
   {
     title: "7. Returns & Refunds",
@@ -32,19 +33,19 @@ const sections = [
   },
   {
     title: "8. Intellectual Property",
-    body: `All content on this website — including text, graphics, logos, product images, and software — is the exclusive property of Vedrix or its content suppliers and is protected by applicable intellectual property laws. You may not reproduce, distribute, or use any content without our written permission.`,
+    body: `All content on this website — including text, graphics, logos, product images, and software — is the exclusive property of ${brand.name} or its content suppliers and is protected by applicable intellectual property laws. You may not reproduce, distribute, or use any content without our written permission.`,
   },
   {
     title: "9. User Accounts",
-    body: `You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately at support@vedrix.in if you suspect any unauthorised use of your account.`,
+    body: `You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately if you suspect any unauthorised use of your account.`,
   },
   {
     title: "10. Limitation of Liability",
-    body: `To the fullest extent permitted by law, Vedrix shall not be liable for any indirect, incidental, or consequential damages arising out of your use of — or inability to use — our website, products, or services. Our total liability in any matter shall not exceed the amount you paid for the relevant order.`,
+    body: `To the fullest extent permitted by law, ${brand.name} shall not be liable for any indirect, incidental, or consequential damages arising out of your use of — or inability to use — our website, products, or services. Our total liability in any matter shall not exceed the amount you paid for the relevant order.`,
   },
   {
     title: "11. Governing Law",
-    body: `These Terms are governed by and construed in accordance with the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts of Bangalore, Karnataka.`,
+    body: `These Terms are governed by and construed in accordance with the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts of ${brand.address}.`,
   },
   {
     title: "12. Changes to Terms",
@@ -73,7 +74,7 @@ const Terms = () => {
         {/* Body */}
         <section className="mx-auto max-w-4xl px-6 py-16">
           <p className="mb-12 text-lg leading-8 text-gray-600">
-            These Terms &amp; Conditions govern your use of the Vedrix website and
+            These Terms &amp; Conditions govern your use of the {brand.name} website and
             services. By accessing our site or placing an order, you agree to
             these terms in full.
           </p>
@@ -90,18 +91,10 @@ const Terms = () => {
           <div className="mt-12 rounded-3xl bg-black p-8 text-white text-center">
             <p className="text-lg font-bold">Have questions about these Terms?</p>
             <p className="mt-3 text-gray-400">
-              Contact us at{" "}
-              <a href="mailto:support@vedrix.in" className="text-orange-400 underline">
-                support@vedrix.in
-              </a>{" "}
-              and we'll be happy to clarify.
+              Contact us via our{" "}
+              <Link to="/contact" className="text-orange-400 underline">Contact page</Link>
+              {" "}and we'll be happy to clarify.
             </p>
-            <Link
-              to="/contact"
-              className="mt-6 inline-block rounded-xl bg-orange-500 px-7 py-3 font-semibold transition hover:bg-orange-600"
-            >
-              Contact Us
-            </Link>
           </div>
         </section>
       </main>

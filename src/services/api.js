@@ -20,7 +20,17 @@ const request = async (endpoint, options = {}) => {
     headers,
   });
 
-  const data = await response.json();
+  const raw = await response.text();
+  let data;
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error(
+      response.ok
+        ? "The server returned an invalid response."
+        : "Cannot reach the API. Start the backend on port 5000."
+    );
+  }
 
   if (!response.ok) {
     throw new Error(data.message || "Something went wrong");

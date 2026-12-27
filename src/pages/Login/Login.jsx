@@ -4,6 +4,7 @@ import { Footer } from "../../components/layout";
 import { LoginForm } from "../../components/auth";
 import { useAuth } from "../../context";
 import { FiCheckCircle } from "react-icons/fi";
+import brand from "../../config/brand";
 
 const perks = [
   "Track orders in real-time",
@@ -49,15 +50,15 @@ const Login = () => {
           <div className="pointer-events-none absolute -bottom-40 -left-20 h-[400px] w-[400px] rounded-full border border-orange-500/10" />
           <div className="relative z-10 flex flex-col justify-between p-14 text-white">
             <Link to="/" className="text-3xl font-black tracking-[6px] transition hover:text-orange-500">
-              VEDRIX
+              {brand.name}
             </Link>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[4px] text-orange-400">Member Area</p>
               <h1 className="mt-5 text-5xl font-black leading-tight">
-                Your style,<br /><span className="text-orange-500">your account.</span>
+                {brand.tagline}
               </h1>
               <p className="mt-6 max-w-sm text-lg leading-8 text-gray-400">
-                Sign in to access exclusive deals, track your orders, and manage your Vedrix experience.
+                Sign in to access exclusive deals, track your orders, and manage your {brand.name} experience.
               </p>
               <ul className="mt-10 space-y-4">
                 {perks.map((perk) => (
@@ -68,13 +69,13 @@ const Login = () => {
                 ))}
               </ul>
             </div>
-            <p className="text-sm text-gray-600">"Dress how you want to be addressed."</p>
+            <p className="text-sm text-gray-600">{brand.signoff}</p>
           </div>
         </aside>
 
         {/* Form panel */}
         <section className="flex flex-1 flex-col items-center justify-center bg-[#fafafa] px-6 py-16">
-          <Link to="/" className="mb-10 text-2xl font-black tracking-[5px] lg:hidden">VEDRIX</Link>
+          <Link to="/" className="mb-10 text-2xl font-black tracking-[5px] lg:hidden">{brand.name}</Link>
           <div className="w-full max-w-md">
             {error && (
               <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">

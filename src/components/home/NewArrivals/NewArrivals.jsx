@@ -1,74 +1,49 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight } from "react-icons/fi";
-import ProductCard from "./ProductCard";
+import ProductCard from "../../shop/ProductCard/ProductCard";
 import { productAPI } from "../../../services/api";
 
-const normalize = (p) => ({
-  ...p,
-  category: p.category?.name || p.category || "",
-  colors: (() => { try { return JSON.parse(p.colors || "[]"); } catch { return []; } })(),
-  badge: p.badge || "",
-  reviews: p.reviewCount || 0,
-});
+const norm = (p) => ({ ...p, category: p.category?.name || p.category || "" });
 
 const NewArrivals = () => {
   const [products, setProducts] = useState([]);
   const [loading,  setLoading]  = useState(true);
 
   useEffect(() => {
-    productAPI.getAll({ limit: 8, sort: "createdAt", order: "desc" })
-      .then((r) => setProducts((r.products || []).map(normalize)))
+    productAPI.getAll({ limit: 10, sort: "createdAt", order: "desc" })
+      .then((r) => setProducts((r.products || []).map(norm)))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  return (
-    <section className="bg-white py-24">
-      <div className="mx-auto max-w-[1440px] px-6 lg:px-16 xl:px-20">
+  if (!loading && products.length === 0) return null;
 
-        {/* Header */}
-        <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-gray-400">
-              Latest Drops
-            </p>
-            <h2 className="mt-3 text-5xl font-black tracking-tight text-gray-900">
-              New Arrivals
-            </h2>
-            <p className="mt-3 max-w-md text-[14px] leading-7 text-gray-500">
-              Fresh off the rack — limited stock, premium quality.
-            </p>
-          </div>
-          <Link
-            to="/new-arrivals"
-            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full border-2 border-gray-900 px-7 py-3 text-[12px] font-black uppercase tracking-[0.12em] text-gray-900 transition-all duration-300 hover:bg-gray-900 hover:text-white"
-          >
-            View All <FiArrowRight size={13} className="transition group-hover:translate-x-0.5" />
+  return (
+    <section className="bg-white py-6 border-b border-[#eaeaec]">
+      <div className="mn-container">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="section-title">NEW ARRIVALS</h2>
+          <Link to="/new-arrivals" className="text-[13px] font-semibold text-[#ff3f6c] hover:underline">
+            View All →
           </Link>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="overflow-hidden rounded-2xl">
-                <div className="aspect-[3/4] animate-pulse bg-gray-100" />
-                <div className="mt-3 space-y-2 px-1">
-                  <div className="h-3 w-20 animate-pulse rounded bg-gray-100" />
-                  <div className="h-4 w-36 animate-pulse rounded bg-gray-100" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="bg-[#f5f5f6]" style={{ aspectRatio: "3/4" }} />
+                <div className="p-2 space-y-2">
+                  <div className="h-3 bg-[#eaeaec] rounded w-3/4" />
+                  <div className="h-3 bg-[#eaeaec] rounded w-1/2" />
                 </div>
               </div>
             ))}
           </div>
-        ) : products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="text-lg font-semibold text-gray-600">No products yet.</p>
-            <p className="mt-2 text-sm text-gray-400">Check back soon for new arrivals.</p>
-          </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {products.slice(0, 10).map((p, i) => (
+              <ProductCard key={p.id} product={p} priority={i < 2} />
             ))}
           </div>
         )}

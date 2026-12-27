@@ -4,6 +4,7 @@ import { Footer } from "../../components/layout";
 import { RegisterForm } from "../../components/auth";
 import { useAuth } from "../../context";
 import { FiStar, FiTruck, FiRefreshCw, FiGift } from "react-icons/fi";
+import brand from "../../config/brand";
 
 const benefits = [
   { icon: <FiGift size={20} />,     title: "Welcome Offer",  desc: "₹200 off on your first order" },
@@ -55,14 +56,14 @@ const Register = () => {
           <div className="pointer-events-none absolute -right-20 -top-20 h-[400px] w-[400px] rounded-full border border-white/5" />
           <div className="pointer-events-none absolute -bottom-32 left-10 h-[350px] w-[350px] rounded-full border border-orange-500/10" />
           <div className="relative z-10 flex flex-col justify-between p-14 text-white">
-            <Link to="/" className="text-3xl font-black tracking-[6px] transition hover:text-orange-500">VEDRIX</Link>
+            <Link to="/" className="text-3xl font-black tracking-[6px] transition hover:text-orange-500">{brand.name}</Link>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[4px] text-orange-400">Join the Community</p>
               <h1 className="mt-5 text-5xl font-black leading-tight">
-                Join 50,000+<br /><span className="text-orange-500">style-forward</span><br />shoppers.
+                {brand.tagline}
               </h1>
               <p className="mt-6 max-w-sm text-lg leading-8 text-gray-400">
-                Create your Vedrix account and unlock exclusive perks from day one.
+                {brand.intro}
               </p>
               <div className="mt-10 grid grid-cols-2 gap-4">
                 {benefits.map((b) => (
@@ -74,13 +75,13 @@ const Register = () => {
                 ))}
               </div>
             </div>
-            <p className="text-sm text-gray-600">© {new Date().getFullYear()} Vedrix. All Rights Reserved.</p>
+            <p className="text-sm text-gray-600">{brand.signoff} © {new Date().getFullYear()} {brand.name}.</p>
           </div>
         </aside>
 
         {/* Form panel */}
         <section className="flex flex-1 flex-col items-center justify-center bg-[#fafafa] px-6 py-16">
-          <Link to="/" className="mb-10 text-2xl font-black tracking-[5px] lg:hidden">VEDRIX</Link>
+          <Link to="/" className="mb-10 text-2xl font-black tracking-[5px] lg:hidden">{brand.name}</Link>
           <div className="w-full max-w-md">
             {error && (
               <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">

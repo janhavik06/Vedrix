@@ -2,45 +2,20 @@ import { useState } from "react";
 import { Navbar, Footer } from "../../components/layout";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
+import brand from "../../config/brand";
 import {
-  FiMail,
-  FiPhone,
-  FiMapPin,
-  FiClock,
-  FiInstagram,
-  FiTwitter,
-  FiSend,
-  FiCheckCircle,
+  FiMail, FiPhone, FiMapPin, FiInstagram, FiTwitter,
+  FiSend, FiCheckCircle,
 } from "react-icons/fi";
 
-/* ---------- static data ---------- */
-
-const contactInfo = [
-  {
-    icon: <FiMail size={22} />,
-    label: "Email Us",
-    value: "support@vedrix.in",
-    sub: "We reply within 24 hours",
-  },
-  {
-    icon: <FiPhone size={22} />,
-    label: "Call Us",
-    value: "+91 98765 43210",
-    sub: "Mon – Sat, 10 AM – 7 PM",
-  },
-  {
-    icon: <FiMapPin size={22} />,
-    label: "Studio",
-    value: "Koramangala, Bangalore",
-    sub: "Karnataka, India – 560034",
-  },
-  {
-    icon: <FiClock size={22} />,
-    label: "Support Hours",
-    value: "Mon – Sat",
-    sub: "10:00 AM to 7:00 PM IST",
-  },
-];
+/* Build contact cards only for fields that have values */
+const buildContactInfo = () => {
+  const items = [];
+  if (brand.email) items.push({ icon: <FiMail size={22} />, label: "Email Us", value: brand.email, sub: "We reply within 24 hours" });
+  if (brand.phone) items.push({ icon: <FiPhone size={22} />, label: "Call Us", value: brand.phone, sub: "Mon – Sat, 10 AM – 7 PM" });
+  items.push({ icon: <FiMapPin size={22} />, label: "Location", value: brand.address, sub: brand.name });
+  return items;
+};
 
 const faqs = [
   {
@@ -60,6 +35,7 @@ const faqs = [
 /* ---------- component ---------- */
 
 const Contact = () => {
+  const contactInfo = buildContactInfo();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -132,35 +108,30 @@ const Contact = () => {
                 ))}
               </div>
 
-              {/* Social links */}
-              <div className="rounded-2xl bg-black p-7 text-white">
-                <p className="text-xs font-semibold uppercase tracking-[4px] text-orange-400">
-                  Follow Us
-                </p>
-                <p className="mt-3 text-lg font-bold">Stay in the loop</p>
-                <p className="mt-2 text-sm text-gray-400 leading-6">
-                  New drops, style inspo and behind-the-scenes — all on our
-                  socials.
-                </p>
-                <div className="mt-5 flex gap-4">
-                  <a
-                    href="https://instagram.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-orange-500"
-                  >
-                    <FiInstagram size={18} />
-                  </a>
-                  <a
-                    href="https://twitter.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-orange-500"
-                  >
-                    <FiTwitter size={18} />
-                  </a>
+              {/* Social links — only shown when configured */}
+              {(brand.social.instagram || brand.social.x) && (
+                <div className="rounded-2xl bg-black p-7 text-white">
+                  <p className="text-xs font-semibold uppercase tracking-[4px] text-orange-400">Follow Us</p>
+                  <p className="mt-3 text-lg font-bold">Stay in the loop</p>
+                  <p className="mt-2 text-sm text-gray-400 leading-6">
+                    New drops, style inspo and behind-the-scenes — all on our socials.
+                  </p>
+                  <div className="mt-5 flex gap-4">
+                    {brand.social.instagram && (
+                      <a href={brand.social.instagram} target="_blank" rel="noreferrer"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-orange-500">
+                        <FiInstagram size={18} />
+                      </a>
+                    )}
+                    {brand.social.x && (
+                      <a href={brand.social.x} target="_blank" rel="noreferrer"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-orange-500">
+                        <FiTwitter size={18} />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* FAQs */}
               <div>

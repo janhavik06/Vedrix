@@ -104,7 +104,11 @@ const AdminDashboard = () => {
                 </div>
                 <div className="space-y-3">
                   {stats.recentOrders.length === 0 ? (
-                    <p className="text-sm text-gray-400">No orders yet.</p>
+                    <div className="flex flex-col items-center justify-center py-6 text-center">
+                      <FiShoppingBag size={28} className="text-gray-200" />
+                      <p className="mt-3 text-sm font-semibold text-gray-500">No orders yet</p>
+                      <p className="mt-1 text-xs text-gray-400">Orders will appear here once customers start buying.</p>
+                    </div>
                   ) : (
                     stats.recentOrders.map((order) => (
                       <div key={order.id} className="flex items-center justify-between rounded-xl border border-gray-100 px-4 py-3">
@@ -124,20 +128,29 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* Low stock */}
+              {/* Low stock / empty catalogue */}
               <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
                 <div className="mb-5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <FiAlertTriangle size={16} className="text-orange-500" />
-                    <h3 className="font-black text-gray-900">Low Stock</h3>
+                    <h3 className="font-black text-gray-900">Stock Alerts</h3>
                   </div>
                   <Link to="/admin/products" className="flex items-center gap-1 text-xs font-semibold text-gray-500 transition hover:text-black">
                     Manage <FiArrowRight size={12} />
                   </Link>
                 </div>
                 <div className="space-y-3">
-                  {stats.lowStockProducts.length === 0 ? (
-                    <p className="text-sm text-green-600 font-semibold">All products are well stocked!</p>
+                  {stats.totalProducts === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-6 text-center">
+                      <FiPackage size={28} className="text-gray-200" />
+                      <p className="mt-3 text-sm font-semibold text-gray-500">No products yet</p>
+                      <Link to="/admin/products"
+                        className="mt-3 rounded-xl bg-black px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-500">
+                        Add First Product
+                      </Link>
+                    </div>
+                  ) : stats.lowStockProducts.length === 0 ? (
+                    <p className="text-sm text-green-600 font-semibold">✓ All products are well stocked</p>
                   ) : (
                     stats.lowStockProducts.map((p) => (
                       <div key={p.id} className="flex items-center justify-between rounded-xl border border-gray-100 px-4 py-3">
